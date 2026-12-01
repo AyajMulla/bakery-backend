@@ -15,11 +15,19 @@ router.post("/send", async (req, res) => {
   try {
     const { email } = req.body;
 
-    if (!email) {
+    if (!email || typeof email !== "string" || !email.trim()) {
       return res.status(400).json({ message: "Email required" });
     }
 
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    if (!process.env.MAIL_FROM || !process.env.BREVO_PASS) {
+      console.error("OTP SEND CONFIG ERROR: Missing MAIL_FROM or BREVO_PASS env var");
+      return res.status(500).json({
+        message: "Email service is not configured on the server"
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
     if (!user) {
       return res.status(400).json({ message: "Email not registered" });
     }
@@ -39,7 +47,7 @@ router.post("/send", async (req, res) => {
           name: "Taj Enterprises",
           email: process.env.MAIL_FROM
         },
-        to: [{ email }],
+        to: [{ email: normalizedEmail }],
         subject: "🔐 Password Reset OTP - Taj Enterprises",
         htmlContent: `
           <h2>Your OTP</h2>
@@ -59,10 +67,11 @@ router.post("/send", async (req, res) => {
     res.json({ message: "OTP sent successfully" });
 
   } catch (err) {
-    console.error("OTP SEND ERROR:", err.message);
+    const details = err.response?.data || err.message;
+    console.error("OTP SEND ERROR:", details);
     res.status(500).json({
       message: "OTP send failed",
-      error: err.message
+      error: err.response?.data?.message || err.message
     });
   }
 });
