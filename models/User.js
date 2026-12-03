@@ -10,7 +10,7 @@ const userSchema = new mongoose.Schema({
 
   resetOtp: String,
   resetOtpExpiry: Date
-});
+}, { timestamps: true });
 
 // ✅ Modern async hook (NO next)
 userSchema.pre("save", async function () {
