@@ -39,6 +39,10 @@ const saleSchema = z.object({
   qty: z.number({ required_error: "Quantity is required" }).int("Quantity must be an integer").positive("Quantity must be positive")
 });
 
+const bulkSaleSchema = z.object({
+  items: z.array(saleSchema).min(1, "At least one item is required")
+});
+
 const wastageSchema = z.object({
   productId: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid product ID format"),
   quantity: z.number({ required_error: "Quantity is required" }).positive("Quantity must be positive"),
@@ -49,5 +53,6 @@ module.exports = {
   validate,
   productSchema,
   saleSchema,
+  bulkSaleSchema,
   wastageSchema
 };

@@ -69,4 +69,38 @@ router.get("/", auth, async (req, res) => {
   }
 });
 
+/* =========================
+   DELETE WASTAGE RECORD (OWNER ONLY)
+   Restores stock to product if it still exists
+   DELETE /api/wastage/:id
+========================= */
+router.delete("/:id", auth, checkRole(["owner"]), async (req, res) => {
+  try {
+    const entry = await Wastage.findById(req.params.id);
+    if (!entry) {
+      return res.status(404).json({ message: "Wastage record not found" });
+    }
+
+    let updatedProduct = null;
+    if (entry.productId && entry.quantity > 0) {
+      updatedProduct = await Product.findByIdAndUpdate(
+        entry.productId,
+        { $inc: { quantity: entry.quantity } },
+        { new: true }
+      );
+    }
+
+    await Wastage.findByIdAndDelete(req.params.id);
+
+    res.json({
+      message: "Wastage entry deleted",
+      deletedId: entry._id,
+      product: updatedProduct
+    });
+  } catch (error) {
+    console.error("DELETE WASTAGE ERROR:", error);
+    res.status(500).json({ message: "Failed to delete wastage record" });
+  }
+});
+
 module.exports = router;
