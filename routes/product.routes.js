@@ -30,7 +30,8 @@ router.post("/", auth, checkRole(["owner"]), validate(productSchema), async (req
       quantity,
       buyingPrice,
       sellingPrice,
-      expiryDate
+      expiryDate,
+      barcode
     } = req.body;
 
     // 🔒 VALIDATION
@@ -55,7 +56,8 @@ router.post("/", auth, checkRole(["owner"]), validate(productSchema), async (req
       buyingPrice: Number(buyingPrice),
       sellingPrice: Number(sellingPrice),
       soldQty: 0,
-      expiryDate: expiryDate ? new Date(expiryDate) : undefined
+      expiryDate: expiryDate ? new Date(expiryDate) : undefined,
+      barcode: barcode ? String(barcode).trim() : ""
     });
 
     await product.save();

@@ -31,7 +31,8 @@ const productSchema = z.object({
   quantity: z.number({ required_error: "Quantity is required" }).nonnegative("Quantity cannot be negative"),
   buyingPrice: z.number({ required_error: "Buying price is required" }).positive("Buying price must be positive"),
   sellingPrice: z.number({ required_error: "Selling price is required" }).positive("Selling price must be positive"),
-  expiryDate: dateSchema
+  expiryDate: dateSchema,
+  barcode: z.string().trim().optional()
 });
 
 const saleSchema = z.object({

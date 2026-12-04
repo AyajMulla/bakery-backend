@@ -15,6 +15,7 @@ app.use("/api/products", require("./routes/product.routes"));
 app.use("/api/sales", require("./routes/sales.routes"));
 app.use("/api/otp", require("./routes/otp.routes"));
 app.use("/api/wastage", require("./routes/wastage.routes"));
+app.use("/api/khata", require("./routes/khata.routes"));
 
 const initScheduler = require("./utils/reportScheduler");
 
