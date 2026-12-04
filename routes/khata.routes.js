@@ -2,7 +2,6 @@ const express = require("express");
 const router = express.Router();
 const KhataCustomer = require("../models/KhataCustomer");
 const auth = require("../middleware/auth.route");
-const checkRole = require("../middleware/role");
 
 /* =========================
    GET ALL KHATA CUSTOMERS
@@ -114,10 +113,10 @@ router.post("/:id/transaction", auth, async (req, res) => {
 });
 
 /* =========================
-   DELETE KHATA CUSTOMER (OWNER ONLY)
+   DELETE KHATA CUSTOMER
    DELETE /api/khata/:id
 ========================= */
-router.delete("/:id", auth, checkRole(["owner"]), async (req, res) => {
+router.delete("/:id", auth, async (req, res) => {
   try {
     const deleted = await KhataCustomer.findByIdAndDelete(req.params.id);
     if (!deleted) {
