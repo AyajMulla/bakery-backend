@@ -76,11 +76,18 @@ router.get("/barcode/:code", auth, async (req, res) => {
   }
 
   try {
-    const existing = await Product.findOne({ barcode: code });
+    const existing = await Product.findOne({
+      $or: [
+        { barcode: code },
+        { packBarcode: code },
+        { extraBarcodes: code }
+      ]
+    });
     if (existing) {
       return res.json({
         foundInStore: true,
         foundExternal: false,
+        matchType: existing.packBarcode === code ? "pack" : "unit",
         product: existing
       });
     }
@@ -139,7 +146,10 @@ router.post("/", auth, checkRole(["owner"]), validate(productSchema), async (req
       buyingPrice,
       sellingPrice,
       expiryDate,
-      barcode
+      barcode,
+      unitsPerPack,
+      packBarcode,
+      extraBarcodes
     } = req.body;
 
     // 🔒 VALIDATION
@@ -165,7 +175,12 @@ router.post("/", auth, checkRole(["owner"]), validate(productSchema), async (req
       sellingPrice: Number(sellingPrice),
       soldQty: 0,
       expiryDate: expiryDate ? new Date(expiryDate) : undefined,
-      barcode: barcode ? String(barcode).trim() : ""
+      barcode: barcode ? String(barcode).trim() : "",
+      unitsPerPack: Math.max(1, Number(unitsPerPack) || 1),
+      packBarcode: packBarcode ? String(packBarcode).trim() : "",
+      extraBarcodes: Array.isArray(extraBarcodes)
+        ? extraBarcodes.map((b) => String(b).trim()).filter(Boolean)
+        : []
     });
 
     await product.save();
@@ -174,6 +189,45 @@ router.post("/", auth, checkRole(["owner"]), validate(productSchema), async (req
   } catch (error) {
     console.error("ADD PRODUCT ERROR:", error);
     res.status(500).json({ message: "Failed to add product" });
+  }
+});
+
+/* =========================
+   LINK BARCODE TO EXISTING PRODUCT (OWNER ONLY)
+   POST /api/products/:id/link-barcode
+========================= */
+router.post("/:id/link-barcode", auth, checkRole(["owner"]), async (req, res) => {
+  try {
+    const code = String(req.body.barcode || "").trim();
+    const mode = req.body.mode === "pack" ? "pack" : "unit";
+
+    if (!code) {
+      return res.status(400).json({ message: "Barcode is required" });
+    }
+
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
+    if (mode === "pack") {
+      product.packBarcode = code;
+    } else if (!product.barcode) {
+      product.barcode = code;
+    } else if (product.barcode !== code) {
+      const existingExtras = Array.isArray(product.extraBarcodes)
+        ? product.extraBarcodes
+        : [];
+      if (!existingExtras.includes(code)) {
+        product.extraBarcodes = [...existingExtras, code];
+      }
+    }
+
+    await product.save();
+    res.json(product);
+  } catch (error) {
+    console.error("LINK BARCODE ERROR:", error);
+    res.status(500).json({ message: "Failed to link barcode" });
   }
 });
 

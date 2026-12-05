@@ -10,7 +10,10 @@ const productSchema = new mongoose.Schema(
     sellingPrice: { type: Number, required: true },
     soldQty: { type: Number, default: 0 },
     expiryDate: { type: Date },
-    barcode: { type: String, trim: true, default: "" }
+    barcode: { type: String, trim: true, default: "" },
+    unitsPerPack: { type: Number, default: 1, min: 1 },
+    packBarcode: { type: String, trim: true, default: "" },
+    extraBarcodes: { type: [String], default: [] }
   },
   { timestamps: true }
 );
