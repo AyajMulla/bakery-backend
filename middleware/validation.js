@@ -38,13 +38,17 @@ const productSchema = z.object({
   extraBarcodes: z.array(z.string().trim()).optional()
 });
 
+const paymentMethodSchema = z.enum(["cash", "upi", "khata"]).optional();
+
 const saleSchema = z.object({
   productId: z.string().regex(/^[0-9a-fA-F]{24}$/, "Invalid product ID format"),
-  qty: z.number({ required_error: "Quantity is required" }).int("Quantity must be an integer").positive("Quantity must be positive")
+  qty: z.number({ required_error: "Quantity is required" }).int("Quantity must be an integer").positive("Quantity must be positive"),
+  paymentMethod: paymentMethodSchema
 });
 
 const bulkSaleSchema = z.object({
-  items: z.array(saleSchema).min(1, "At least one item is required")
+  items: z.array(saleSchema).min(1, "At least one item is required"),
+  paymentMethod: paymentMethodSchema
 });
 
 const wastageSchema = z.object({

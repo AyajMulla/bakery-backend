@@ -23,6 +23,11 @@ const saleSchema = new mongoose.Schema(
       type: Number,
       required: true
     },
+    paymentMethod: {
+      type: String,
+      enum: ["cash", "upi", "khata"],
+      default: "cash"
+    },
     date: {
       type: Date,
       default: Date.now

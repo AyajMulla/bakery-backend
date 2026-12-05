@@ -39,12 +39,14 @@ router.post("/sell", auth, validate(saleSchema), async (req, res) => {
     await product.save();
 
     // save sale
+    const paymentMethod = req.body.paymentMethod || "cash";
     const sale = new Sale({
       productId: product._id,
       productName: product.name,
       quantity: qty,
       total: revenue,
-      profit
+      profit,
+      paymentMethod
     });
 
     await sale.save();
@@ -90,6 +92,7 @@ router.post("/checkout", auth, validate(bulkSaleSchema), async (req, res) => {
       }
     }
 
+    const paymentMethod = req.body.paymentMethod || "cash";
     const createdSales = [];
     const updatedProducts = [];
     let billTotal = 0;
@@ -110,7 +113,8 @@ router.post("/checkout", auth, validate(bulkSaleSchema), async (req, res) => {
         productName: product.name,
         quantity: qty,
         total: revenue,
-        profit
+        profit,
+        paymentMethod
       });
       createdSales.push(sale);
 
